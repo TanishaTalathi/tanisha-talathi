@@ -8,7 +8,8 @@ from pathlib import Path
 
 from qc.flags import write_flags
 from qc.load import load_pack
-from qc import timing, point
+from qc import timing, point, network
+from qc.context import add_log_context
 
 
 def run(pack):
@@ -26,6 +27,12 @@ def run(pack):
 
     # 2. single-station checks: limits, error codes, spikes, stuck sensors, sun at night
     flags += point.run(stations)
+
+    # 3. network checks: steps, scale changes, sun heating, rain gauge, metadata, real-but-odd
+    flags += network.run(stations)
+
+    # 4. point to the volunteer notes where they line up (context only, never a reason to flag)
+    add_log_context(flags, log)
 
     return flags, stations, log
 

@@ -79,7 +79,7 @@ def fix_clock(st):
         whole = abs(hours - round(hours)) < 1e-9
         sign = "add" if hours > 0 else "subtract"
         amount = f"{abs(hours):g} h" if whole else f"{abs(s['off']):g} min"
-        why = (" A whole-hour offset like this usually means the clock was set to local time."
+        why = (" (a whole-hour offset like this usually means the clock was set to local time)"
                if whole else "")
         st.clock_fix.append((true_t.iloc[a], true_t.iloc[b - 1], s["off"]))
         flags.append(Flag(
@@ -87,7 +87,7 @@ def fix_clock(st):
             f"logger clock off by {amount}", "correct",
             f"{s['n']} GPS sentences show the logger clock {abs(s['off']):g} min "
             f"{'behind' if s['off'] < 0 else 'ahead of'} GPS time from logger time "
-            f"{t.iloc[a]:%Y-%m-%d %H:%M}; {sign} {amount} to the logger timestamps.{why}"))
+            f"{t.iloc[a]:%Y-%m-%d %H:%M}; {sign} {amount} to the logger timestamps{why}."))
     raw["true_t"] = true_t
     return flags
 
