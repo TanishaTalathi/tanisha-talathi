@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ridgeline network health, spring 2025</title>
+<style>
+@page { size: A4; margin: 13mm 14mm; }
+* { box-sizing: border-box; }
+body { font: 9.6pt/1.42 Georgia, 'Times New Roman', serif; color: #1d1d1b; margin: 0; }
+.page { max-width: 182mm; margin: 0 auto; }
+header { border-bottom: 2px solid #1d1d1b; padding-bottom: 5px; margin-bottom: 10px;
+          display: flex; justify-content: space-between; align-items: baseline; }
+h1 { font-size: 17pt; margin: 0; letter-spacing: -.2px; }
+.meta { font: 8.4pt Arial, sans-serif; color: #555; text-align: right; }
+h2 { font: bold 8.6pt Arial, sans-serif; letter-spacing: .8px; text-transform: uppercase;
+      margin: 0 0 4px; color: #1d1d1b; }
+.answers { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; margin-bottom: 10px; }
+.answer { border-top: 1px solid #1d1d1b; padding-top: 6px; }
+.big { font-size: 12.5pt; line-height: 1.3; margin: 0 0 5px; }
+.answer p { margin: 0 0 5px; }
+ol { margin: 3px 0 4px 16px; padding: 0; } li { margin-bottom: 2px; }
+table { width: 100%; border-collapse: collapse; font: 8pt Arial, sans-serif; }
+thead td { font-weight: bold; color: #555; padding: 0 3px 3px; font-size: 7.6pt; }
+tbody th { text-align: left; font-weight: normal; white-space: nowrap; padding: 4px 6px 4px 0;
+           border-top: 1px solid #ddd; width: 1%; }
+tbody td { border-top: 1px solid #ddd; padding: 4px 3px; vertical-align: middle; }
+.track { position: relative; height: 8px; background: #e9e6df; border-radius: 1px; min-width: 46px; }
+.seg { position: absolute; top: 0; height: 8px; border-radius: 1px; }
+.verdict { font: 8.4pt/1.3 Georgia, serif; width: 46%; padding-left: 8px; }
+.legend { font: 7.8pt Arial, sans-serif; color: #555; margin: 4px 0 10px; }
+.key { display: inline-block; width: 16px; height: 7px; vertical-align: middle; margin: 0 3px 0 10px; }
+.scale { display: flex; justify-content: space-between; font: 7pt Arial, sans-serif; color: #888; }
+.foot { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; border-top: 1px solid #1d1d1b;
+         padding-top: 6px; }
+.foot p { margin: 0 0 4px; }
+.small { font: 7.8pt Arial, sans-serif; color: #555; margin-top: 8px; }
+</style></head>
+<body><div class="page">
+<header>
+  <h1>Ridgeline network: is the data fit to use?</h1>
+  <div class="meta">Six weeks, 1 March to 11 April 2025<br>Prepared for the network coordinator</div>
+</header>
+
+<div class="answers">
+  <div class="answer">
+    <h2>1. Data for the spring climate summary</h2>
+    <p class="big">About 97% of the readings can go into the summary, most as they are
+    and some after a simple fix that is already worked out.</p>
+    <p>Leave out the red stretches in the chart below. The amber ones are usable once corrected:
+    S02's pressure, S06's clock and S07's wind. Only S07 rests on a guess about the new anemometer,
+    so mark its wind as provisional in the summary.</p>
+    <p>The biggest loss is S04's temperature for the last four weeks. Use the neighbours
+    (S02, S03 and S05) for that part of the network.</p>
+  </div>
+  <div class="answer">
+    <h2>2. Where to send the technician</h2>
+    <p class="big">Foothills Community Garden (S04).</p>
+    <p>It has a fault that is still getting worse and that only a visit can fix. In one hour:</p>
+    <ol>
+      <li>First, look at the white louvred shield around the thermometer: is fresh paint blocking the
+      slots, or have plants grown up round the post? Compare a hand thermometer held in shade.</li>
+      <li>Clear the slots or the plants, so air can flow through again.</li>
+      <li>Check the rain funnel is clear and pour in a measured cup of water to test it.</li>
+    </ol>
+    <p>S07 is the runner-up, but its readings can be corrected for now and a photo of the anemometer's
+    label may be enough to settle it.</p>
+  </div>
+</div>
+
+<h2>Station by station</h2>
+<table>
+  <thead><tr><td></td><td>Temperature</td><td>Humidity</td><td>Pressure</td><td>Wind</td><td>Rain</td><td>Sunlight</td><td style="padding-left:8px">What it means</td></tr></thead>
+  <tbody><tr><th><b>S01</b> Saddle Ridge Hut</th><td><div class="track"></div></td><td><div class="track"></div></td><td><div class="track"></div></td><td><div class="track"></div></td><td><div class="track"></div></td><td><div class="track"></div></td><td class="verdict">All usable. It is colder because it sits 1,300 m higher. Snow totals are fine; the timing within storms is uncertain.</td></tr><tr><th><b>S02</b> North Mesa School</th><td><div class="track"></div></td><td><div class="track"></div></td><td><div class="track"><span class="seg" style="left:49.3%;width:50.7%;background:#d39a2c"></span></div></td><td><div class="track"></div></td><td><div class="track"></div></td><td><div class="track"></div></td><td class="verdict">Usable. Pressure has read 6.8 hPa too high since the board swap on 21 Mar; the summary uses the fixed values.</td></tr><tr><th><b>S03</b> Valley Library</th><td><div class="track"><span class="seg" style="left:10.9%;width:1.2%;background:#b5442c"></span><span class="seg" style="left:26.6%;width:1.2%;background:#b5442c"></span><span class="seg" style="left:41.1%;width:8.0%;background:#b5442c"></span><span class="seg" style="left:78.4%;width:1.2%;background:#b5442c"></span><span class="seg" style="left:91.5%;width:1.2%;background:#b5442c"></span></div></td><td><div class="track"></div></td><td><div class="track"></div></td><td><div class="track"></div></td><td><div class="track"></div></td><td><div class="track"></div></td><td class="verdict">Usable apart from 3&frac12; days when the thermometer froze (18&ndash;21 Mar) and four one-off glitches.</td></tr><tr><th><b>S04</b> Foothills Community Garden</th><td><div class="track"><span class="seg" style="left:28.6%;width:71.4%;background:#b5442c"></span></div></td><td><div class="track"></div></td><td><div class="track"></div></td><td><div class="track"></div></td><td><div class="track"><span class="seg" style="left:54.8%;width:23.0%;background:#b5442c"></span><span class="seg" style="left:77.8%;width:1.2%;background:#b5442c"></span></div></td><td><div class="track"></div></td><td class="verdict">Leave out temperature from 13 Mar and rain from 24 Mar to 2 Apr. The shield is heating up in the sun and getting worse.</td></tr><tr><th><b>S05</b> Eastside Rec Centre</th><td><div class="track"></div></td><td><div class="track"><span class="seg" style="left:15.5%;width:1.2%;background:#d39a2c"></span><span class="seg" style="left:15.9%;width:7.9%;background:#b5442c"></span></div></td><td><div class="track"></div></td><td><div class="track"></div></td><td><div class="track"></div></td><td><div class="track"></div></td><td class="verdict">Usable apart from humidity on 7&ndash;11 Mar, when the sensor stayed wet. Its location on the install sheet is wrong.</td></tr><tr><th><b>S06</b> South Hills Fire Station</th><td><div class="track"><span class="seg" style="left:56.4%;width:43.6%;background:#d39a2c"></span></div></td><td><div class="track"><span class="seg" style="left:56.4%;width:43.6%;background:#d39a2c"></span></div></td><td><div class="track"><span class="seg" style="left:56.4%;width:43.6%;background:#d39a2c"></span></div></td><td><div class="track"><span class="seg" style="left:56.4%;width:43.6%;background:#d39a2c"></span></div></td><td><div class="track"><span class="seg" style="left:56.4%;width:43.6%;background:#d39a2c"></span></div></td><td><div class="track"><span class="seg" style="left:56.4%;width:43.6%;background:#d39a2c"></span></div></td><td class="verdict">Usable. Since the battery swap on 24 Mar the clock runs on local time; the summary shifts it back 6 hours.</td></tr><tr><th><b>S07</b> Riverbend Farm</th><td><div class="track"></div></td><td><div class="track"></div></td><td><div class="track"></div></td><td><div class="track"><span class="seg" style="left:61.1%;width:38.9%;background:#d39a2c"></span></div></td><td><div class="track"></div></td><td><div class="track"></div></td><td class="verdict">Usable, but treat wind after 26 Mar as provisional. The new anemometer reads about 3.6 times too low.</td></tr><tr><th><b>S08</b> Plains Grange Hall</th><td><div class="track"><span class="seg" style="left:37.1%;width:3.5%;background:#b5442c"></span><span class="seg" style="left:83.3%;width:2.4%;background:#d39a2c"></span></div></td><td><div class="track"><span class="seg" style="left:37.1%;width:3.5%;background:#b5442c"></span><span class="seg" style="left:83.3%;width:2.4%;background:#d39a2c"></span></div></td><td><div class="track"><span class="seg" style="left:37.1%;width:3.5%;background:#b5442c"></span><span class="seg" style="left:83.3%;width:2.4%;background:#d39a2c"></span></div></td><td><div class="track"><span class="seg" style="left:37.1%;width:3.5%;background:#b5442c"></span><span class="seg" style="left:83.3%;width:2.4%;background:#d39a2c"></span></div></td><td><div class="track"><span class="seg" style="left:37.1%;width:3.5%;background:#b5442c"></span><span class="seg" style="left:83.3%;width:2.4%;background:#d39a2c"></span></div></td><td><div class="track"><span class="seg" style="left:37.1%;width:3.5%;background:#b5442c"></span><span class="seg" style="left:83.3%;width:2.4%;background:#d39a2c"></span></div></td><td class="verdict">Usable. 36 hours are missing (16&ndash;18 Mar, SIM ran out) and one day arrived twice; the copy is removed.</td></tr></tbody>
+</table>
+<div class="legend">Each bar is the six weeks from 1 March (left) to 11 April (right).
+  <span class="key" style="background:#b5442c"></span>leave out
+  <span class="key" style="background:#d39a2c"></span>usable after a fix
+  <span class="key" style="background:#e9e6df"></span>fine</div>
+
+<div class="foot">
+  <div>
+    <h2>Small jobs a volunteer can do</h2>
+    <p><b>S06:</b> set the logger clock to UTC, not local time (now 6 hours behind).</p>
+    <p><b>S07:</b> photograph the label on the new anemometer, so the 3.6 correction can be confirmed.</p>
+    <p><b>S08:</b> put the SIM on automatic top-up, so data stops going missing.</p>
+  </div>
+  <div>
+    <h2>Looks odd but is real</h2>
+    <p><b>S01</b> is about 9&deg;C colder with much lower pressure. That is its height, not a fault.</p>
+    <p>On <b>29&ndash;30 March</b> most stations read 100% humidity. That was a real storm.</p>
+    <p><b>S02</b> needs a pressure calibration when a kit is available, but the fix holds until then.</p>
+  </div>
+</div>
+<p class="small">Every problem, with dates and evidence, is listed in flags.csv (22 rows).
+Times in this report are in UTC. Checked by Tanisha Talathi.</p>
+</div></body></html>
