@@ -10,16 +10,17 @@ import pandas as pd
 
 from .flags import Flag, mask_to_ranges
 
-# acceptance thresholds, chosen so healthy stations in this pack score well below them
+# acceptance thresholds: each sits between the highest score of a healthy station and the
+# lowest score of a real fault, measured on the original pack and on tests/make_test_pack.py
 PRESSURE_T, PRESSURE_MIN_STEP = 30, 2.0       # t-score, hPa
-WIND_T, WIND_MIN_FACTOR = 8, 1.5              # t-score, ratio change
-TEMP_GAIN, TEMP_RISE, TEMP_TOTAL = 0.30, 0.08, 2.0   # share explained, degC/kW per day, degC/kW
+WIND_T, WIND_MIN_FACTOR = 6, 1.4              # t-score, ratio change
+TEMP_GAIN, TEMP_RISE, TEMP_TOTAL = 0.20, 0.08, 2.0   # share explained, degC/kW per day, degC/kW
 UNIT_HINTS = {3.6: "m/s logged as km/h", 1.609: "mph logged as km/h", 1.852: "knots logged as km/h"}
 
 
 def network(stations, col):
-    return pd.DataFrame({s: st.data[col].where(~st.claimed[col]) for s, st in stations.items()
-                         if col in st.data})
+    """Working values: flagged readings masked, corrections found so far applied."""
+    return pd.DataFrame({s: st.work[col] for s, st in stations.items() if col in st.work})
 
 
 def others_median(df, sid):
@@ -87,65 +88,92 @@ def pressure_steps(stations):
                               f"{exact:%H:%M} and stays there (weekly drift under {spread:.1f} hPa); "
                               f"subtract {step:.1f} hPa."))
             st.corrections.append(("pressure_hpa", exact, end, "add", -step))
+            st.work.loc[exact:end, "pressure_hpa"] -= step
     return flags
 
 
 # ---------------------------------------------------------------- wind scale
+def _wind_candidate(Wd, sid, interval):
+    ref = others_median(Wd, sid)
+    s6, r6 = Wd[sid].resample("6h").mean(), ref.resample("6h").mean()
+    lr = np.log((s6 + 0.5) / (r6 + 0.5))
+    t, when, m1, m2 = best_split(lr, 8)
+    if when is None:
+        return 0, None, None, None
+    # sharpen to 10 minutes using 24 h windows either side
+    best, exact = 0, when
+    for c in Wd.index[(Wd.index >= when - pd.Timedelta("12h")) & (Wd.index <= when + pd.Timedelta("12h"))]:
+        b = slice(c - pd.Timedelta("24h"), c - interval)
+        a = slice(c, c + pd.Timedelta("24h"))
+        with np.errstate(divide="ignore", invalid="ignore"):
+            score = abs(np.log(Wd[sid][b].sum() / ref[b].sum()) - np.log(Wd[sid][a].sum() / ref[a].sum()))
+        if np.isfinite(score) and score > best:
+            best, exact = score, c
+    k_before = Wd[sid][:exact - interval].sum() / ref[:exact - interval].sum()
+    k_after = Wd[sid][exact:].sum() / ref[exact:].sum()
+    return t, exact, k_before / k_after, ref
+
+
 def wind_scale(stations):
     flags = []
-    Wd = network(stations, "wind_kmh")
-    if Wd.shape[1] < 3:
-        return flags
-    for sid, st in stations.items():
-        ref = others_median(Wd, sid)
-        s6, r6 = Wd[sid].resample("6h").mean(), ref.resample("6h").mean()
-        lr = np.log((s6 + 0.5) / (r6 + 0.5))
-        t, when, m1, m2 = best_split(lr, 8)
-        if when is None or t < WIND_T:
-            continue
-        # sharpen to 10 minutes using 24 h windows either side
-        best, exact = 0, when
-        for c in Wd.index[(Wd.index >= when - pd.Timedelta("12h")) & (Wd.index <= when + pd.Timedelta("12h"))]:
-            b = slice(c - pd.Timedelta("24h"), c - st.interval)
-            a = slice(c, c + pd.Timedelta("24h"))
-            try:
-                score = abs(np.log(Wd[sid][b].sum() / ref[b].sum()) - np.log(Wd[sid][a].sum() / ref[a].sum()))
-            except (ZeroDivisionError, FloatingPointError):
-                continue
-            if np.isfinite(score) and score > best:
-                best, exact = score, c
-        before = slice(None, exact - st.interval)
-        after = slice(exact, None)
-        k_before = Wd[sid][before].sum() / ref[before].sum()
-        k_after = Wd[sid][after].sum() / ref[after].sum()
-        factor = k_before / k_after
-        if max(factor, 1 / factor) < WIND_MIN_FACTOR:
-            continue
+    done = set()
+    while True:
+        Wd = network(stations, "wind_kmh")
+        if Wd.shape[1] < 3:
+            return flags
+        scores = {sid: _wind_candidate(Wd, sid, st.interval) for sid, st in stations.items() if sid not in done}
+        scores = {k: v for k, v in scores.items()
+                  if v[1] is not None and v[0] >= WIND_T and max(v[2], 1 / v[2]) >= WIND_MIN_FACTOR}
+        if not scores:
+            return flags
+        sid = max(scores, key=lambda k: scores[k][0])
+        t, exact, factor, _ = scores[sid]
+        st = stations[sid]
+        done.add(sid)
         hint = ""
+        fix = round(factor, 2)
         for f0, txt in UNIT_HINTS.items():
-            if abs(factor / f0 - 1) < 0.06:
-                hint = f", close to {f0:g} ({txt})"
-                fix = f0
-                break
-        else:
-            fix = round(factor, 2)
+            for ff in (f0, 1 / f0):
+                if abs(factor / ff - 1) < 0.06:
+                    hint = f", close to {ff:.3g} ({txt if ff > 1 else txt.replace('logged as km/h', 'confused with km/h')})"
+                    fix = round(ff, 3)
         end = Wd[sid].dropna().index[-1]
         flags.append(Flag(sid, "wind_kmh", exact, end, "wind speed scale changed", "correct",
                           f"From {exact:%Y-%m-%d %H:%M} wind reads {1 / factor:.2f} times its earlier level "
                           f"relative to the other stations (factor {factor:.2f}{hint}); multiply by {fix:g}, "
                           f"but this rests on the new sensor being linear and should be confirmed on site."))
         st.corrections.append(("wind_kmh", exact, end, "mul", fix))
-    return flags
+        st.work.loc[exact:end, "wind_kmh"] *= fix
 
 
 # ---------------------------------------------------------------- temperature in the sun
 def temp_sun_drift(stations):
     """Radiation error: the station warms in sunshine more than it used to.
     Daily slope of (station - neighbours) against sunlight, then a flat-then-rising fit."""
+    found = {}
+    while True:
+        r = _temp_once(stations, set(found))
+        if r is None:
+            break
+        sid, flag = r
+        found[sid] = flag
+        stations[sid].work.loc[flag.start:flag.end, "temp_c"] = np.nan
+    # second pass: re-date each one with every other drifting station masked
     flags = []
+    for sid, flag in found.items():
+        st = stations[sid]
+        keep = st.work["temp_c"].copy()
+        st.work["temp_c"] = st.data["temp_c"].where(~st.claimed["temp_c"])
+        r = _temp_once(stations, set(found) - {sid}, only=sid)
+        flags.append(r[1] if r else flag)
+        st.work["temp_c"] = keep
+    return flags
+
+
+def _temp_once(stations, done, only=None):
     T = network(stations, "temp_c")
     if T.shape[1] < 3:
-        return flags
+        return None
     daily = {}
     for sid, st in stations.items():
         r = T[sid] - others_median(T, sid)
@@ -158,7 +186,10 @@ def temp_sun_drift(stations):
         daily[sid] = pd.Series(sl, dtype=float)
     D = pd.DataFrame(daily)
     EX = D.sub(D.median(axis=1), axis=0)
+    cands = []
     for sid, st in stations.items():
+        if sid in done or (only and sid != only):
+            continue
         y = EX[sid].dropna()
         if len(y) < 14:
             continue
@@ -179,12 +210,15 @@ def temp_sun_drift(stations):
         start = y.index[k]
         end = st.data["temp_c"].dropna().index[-1]
         last_week = y.tail(7).mean()
-        flags.append(Flag(sid, "temp_c", start, end, "warms too much in sunshine", "exclude",
+        cands.append((gain, sid, Flag(sid, "temp_c", start, end, "warms too much in sunshine", "exclude",
                           f"Daytime readings drift warm against the other stations from about {start:%d %b}, "
                           f"growing by {rise:.2f} degC per kW/m2 each day to about {last_week:.0f} degC "
                           f"extra at full sun in the last week while nights stay normal, which points to a "
-                          f"blocked or dirty radiation shield."))
-    return flags
+                          f"blocked or dirty radiation shield.")))
+    if not cands:
+        return None
+    gain, sid, flag = max(cands, key=lambda c: c[0])
+    return sid, flag
 
 
 # ---------------------------------------------------------------- rain gauge
@@ -312,6 +346,7 @@ def real_but_odd(stations):
 def run(stations):
     for st in stations.values():
         st.corrections = []
+        st.work = st.data.where(~st.claimed.reindex(columns=st.data.columns, fill_value=False))
     flags = []
     flags += pressure_steps(stations)
     flags += wind_scale(stations)

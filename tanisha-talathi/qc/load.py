@@ -80,11 +80,12 @@ def read_maintenance_log(path: Path) -> pd.DataFrame:
 def load_pack(folder) -> tuple[dict, pd.DataFrame]:
     folder = Path(folder)
     meta = pd.read_csv(folder / "stations.csv")
-    stations = {}
+    stations, missing = {}, []
     for _, m in meta.iterrows():
         sid = m["station_id"]
         f = folder / "data" / f"{sid}.csv"
         if not f.exists():
+            missing.append(sid)
             continue
         raw = pd.read_csv(f)
         raw["logger_t"] = pd.to_datetime(raw["timestamp_utc"], errors="coerce")
@@ -96,4 +97,5 @@ def load_pack(folder) -> tuple[dict, pd.DataFrame]:
             st.interval = pd.Timedelta(minutes=float(m["logger_interval_min"]))
         stations[sid] = st
     log = read_maintenance_log(folder / "maintenance_log.md")
+    log.attrs["missing_files"] = missing
     return stations, log

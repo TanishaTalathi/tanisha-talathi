@@ -6,7 +6,7 @@ Writes flags.csv into the current folder.
 import sys
 from pathlib import Path
 
-from qc.flags import write_flags
+from qc.flags import Flag, write_flags
 from qc.load import load_pack
 from qc import timing, point, network
 from qc.context import add_log_context
@@ -24,6 +24,9 @@ def run(pack):
     end = max(st.raw["true_t"].max() for st in stations.values())
     for st in stations.values():
         flags += timing.regrid(st, start, end)
+    for sid in log.attrs.get("missing_files", []):
+        flags.append(Flag(sid, "metadata", start, end, "no data file", "exclude",
+                          f"{sid} is listed in stations.csv but data/{sid}.csv is missing, so it has no usable data."))
 
     # 2. single-station checks: limits, error codes, spikes, stuck sensors, sun at night
     flags += point.run(stations)

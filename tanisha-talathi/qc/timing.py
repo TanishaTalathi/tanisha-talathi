@@ -114,6 +114,7 @@ def dedupe(st):
                                   f"{n} timestamps appear twice with different values and there is "
                                   f"no way to tell which copy is right."))
         conflict = same[~same].index
+        st.conflict_times = set(conflict)
         raw = raw[~raw["true_t"].isin(conflict)]
         raw = raw.drop_duplicates("true_t", keep="first")
     st.raw = raw.sort_values("true_t")
@@ -127,7 +128,7 @@ def regrid(st, start, end, min_gap_rows=6):
     df = st.raw.set_index("true_t")[cols].reindex(grid)
     df.index.name = "t"
     st.data = df
-    missing = df.isna().all(axis=1)
+    missing = df.isna().all(axis=1) & ~df.index.isin(list(getattr(st, "conflict_times", set())))
     flags = []
     for a, b, n in mask_to_ranges(missing, min_len=min_gap_rows):
         hrs = n * st.interval.total_seconds() / 3600
