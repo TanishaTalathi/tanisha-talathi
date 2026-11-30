@@ -8,7 +8,7 @@ from pathlib import Path
 
 from qc.flags import write_flags
 from qc.load import load_pack
-from qc import timing
+from qc import timing, point
 
 
 def run(pack):
@@ -23,6 +23,9 @@ def run(pack):
     end = max(st.raw["true_t"].max() for st in stations.values())
     for st in stations.values():
         flags += timing.regrid(st, start, end)
+
+    # 2. single-station checks: limits, error codes, spikes, stuck sensors, sun at night
+    flags += point.run(stations)
 
     return flags, stations, log
 
